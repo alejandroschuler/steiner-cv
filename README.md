@@ -18,11 +18,11 @@ As usual, using more folds often improves the statistical properties of the CV e
 
 ## Install
 
-From this folder:
-
 ```bash
-pip install -e .
+pip install git+https://github.com/alejandroschuler/steiner-cv
 ```
+
+To work on the package, clone the repository and run `pip install -e ".[test]"` in its folder.
 
 ## Nested CV of a tuned learner
 
@@ -156,3 +156,7 @@ data, centre each training set first.
 
   The outer test scores are not weighted, as in `cross_validate`. Use
   `return_estimator` and `return_indices` to compute weighted test scores.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

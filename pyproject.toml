@@ -7,6 +7,8 @@ name = "steinercv"
 version = "0.1.0"
 description = "Nested cross-validation with inner folds built from a Steiner system, for scikit-learn."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "scikit-learn>=1.7"]
 
