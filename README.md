@@ -105,7 +105,9 @@ However, block size 2, corresponding to $(V, V'=V-1)$-fold CV, works for any num
 The fit counts are per candidate. `inner_train_fraction` is the share of all
 rows that an inner fit trains on. 
 
-## Steiner system helpers
+### Steiner system helpers
+
+It is not likely that you will want to construct a Steiner system with more than 20 outer folds, but if the need arises you can do so using these helper functions. Using them requires some knowledge of Steiner systems.
 
 - `steiner_system(n_points, block_size=2)`: a built-in S(2, block_size, n_points).
 - `check_steiner_system(blocks, n_points=None)`: check your own blocks and return them in canonical form.
@@ -152,17 +154,5 @@ for v in range(7):
 `make_regression` adds no intercept, so the path fits none. With your own
 data, centre each training set first.
 
-## Notes
-
-- Shuffle the outer folds, for example with `KFold(13, shuffle=True,
-  random_state=0)`. The inner folds are unions of outer folds, so an
-  unshuffled splitter gives unshuffled inner folds too.
-- The inner folds are reused across outer folds. In small samples the estimate
-  can vary a little more than with fresh inner splits. Averaging over repeats
-  with new seeds reduces this, and the saved fits pay for the repeats.
-- Adaptive searches, such as successive halving, are treated as plain
-  estimators. They share no fits.
-- `params` go to every inner and outer fit. As in a scikit-learn search, a
-  `sample_weight` also weights the inner scores when the scorer accepts it.
   The outer test scores are not weighted, as in `cross_validate`. Use
   `return_estimator` and `return_indices` to compute weighted test scores.
