@@ -14,7 +14,7 @@ This only works if we reuse the outer folds as inner folds: reshuffling the fold
 
 Steiner CV generalizes this idea to work for certain other numbers V > V' of outer and inner folds by arranging the outer folds into chunks called ``blocks'' within [_Steiner systems_](https://en.wikipedia.org/wiki/Steiner_system). 
 
-As usual, using more folds often improves the statistical properties of the CV estimate at the cost of computation. When using Steiner CV, you can choose the number of inner and outer folds as you would usually (and then match to the closest available Steiner system; see below). This will make your nested CV faster. Alternatively, you can choose to have more folds that you otherwise would without paying a computational price.
+As usual, using more folds often improves the statistical properties of the CV estimate at the cost of computation. When using Steiner CV, you can choose the number of inner and outer folds as you would usually (and then match to the closest available Steiner system; see below). This will make your nested CV faster. Alternatively, you can choose to have more folds that you otherwise would, but without paying a computational price.
 
 ## Install
 
