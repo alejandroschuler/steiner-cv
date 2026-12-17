@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "steinercv"
+version = "0.1.0"
+description = "Nested cross-validation with inner folds built from a Steiner system, for scikit-learn."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "scikit-learn>=1.7"]
+
+[project.optional-dependencies]
+test = ["pytest", "pandas"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/steinercv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = [
+    # The tests tune LogisticRegression over C, which works in every
+    # supported scikit-learn. Newer versions deprecate C in favour of alpha.
+    "ignore:'C' was deprecated:FutureWarning",
+]
