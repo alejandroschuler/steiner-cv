@@ -4,11 +4,11 @@ Nested cross-validation with V outer folds and V' inner folds usually requires
 V * V' inner fits per hyperparameter setting. 
 `steinercv` cuts the number of fits by half or more by reusing the outer folds as inner folds and caching and reusing fits.
 
-For example, consider nested CV for model selection with four outer folds: (A,B,C,D). 
-If we use the same fold splits as the inner folds, when A plays the role of test set (B,C,D) play the role of the inner folds. 
-In the inner loop, (B,C,D) take turns being the validation fold, with the other two together being training data.
-In the case where A is the test set and B is validation, we must train a model on (C,D). 
-The key to the speedup in Steiner CV is noticing that this (C,D) training run can also be reused for the case where _fold B is the test set_ and _fold A is the validation set_.
+For example, consider nested CV for model selection with four outer folds: `(A,B,C,D)`. 
+If we use the same fold splits as the inner folds, when `A` plays the role of test set, `(B,C,D)` play the role of the inner folds. 
+In the inner loop, `(B,C,D)` take turns being the validation fold, with the other two together being training data.
+In the case where `A` is the test set and `B` is validation, we must train a model on `(C,D)`. 
+The key to the speedup in Steiner CV is noticing that this `(C,D)` training run can also be reused for the case where _fold `B` is the test set_ and _fold `A` is the validation set_.
 This only works if we reuse the outer folds as inner folds: reshuffling the folds in the inner CV loop makes it impossible to reuse fits.
 
 Steiner CV generalizes this idea to work for certain other numbers V > V' of outer and inner folds by arranging the outer folds into chunks called ``blocks''. 
