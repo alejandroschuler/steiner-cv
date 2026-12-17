@@ -1,11 +1,17 @@
 # steinercv
 
-Nested cross-validation with V outer folds and V' inner folds usually makes
-V * V' inner fits per candidate setting. `steinercv` builds the inner folds
-from the outer folds with a Steiner system S(2, m, V), so one inner fit serves
-m outer folds. That cuts the cost to V * V' / m inner fits per candidate. With
-block size m = 2 (aligned nested CV) this halves the inner fits, and it works
-for any number of folds.
+Nested cross-validation with V outer folds and V' inner folds usually requires
+V * V' inner fits per hyperparameter setting. 
+`steinercv` cuts the number of fits by half or more by reusing the outer folds as inner folds and caching and reusing fits.
+
+For example, consider nested CV for model selection with four outer folds: (A,B,C,D). 
+If we use the same fold splits as the inner folds, when A plays the role of test set (B,C,D) play the role of the inner folds. 
+In the inner loop, (B,C,D) take turns being the validation fold, with the other two together being training data.
+In the case where A is the test set and B is validation, we must train a model on (C,D). 
+The key to the speedup in Steiner CV is noticing that this (C,D) training run can also be reused for the case where _fold B is the test set_ and _fold A is the validation set_.
+This only works if we reuse the outer folds as inner folds: reshuffling the folds in the inner CV loop makes it impossible to reuse fits.
+
+Steiner CV generalizes this idea to work for certain other numbers V > V' of outer and inner folds by arranging the outer folds into chunks called ``blocks''. 
 
 ## Install
 
@@ -17,9 +23,8 @@ pip install -e .
 
 ## Nested CV of a tuned learner
 
-Pass a `GridSearchCV` or `RandomizedSearchCV` to `nested_cross_validate`. The
-search is read and never fitted. Its own `cv` is ignored, because the inner
-folds come from the `SteinerSplit`.
+Pass a `GridSearchCV` or `RandomizedSearchCV` to `nested_cross_validate`. The inner
+folds are read from the `SteinerSplit` object.
 
 ```python
 from sklearn.datasets import make_regression
@@ -40,23 +45,18 @@ print(result["best_params"][:3])
 ```
 
 The result is a dict. `test_score` holds the outer test score of each of the
-13 folds, at the setting that the inner CV of that fold chose. `best_index`
-and `best_params` give those choices. `inner_cv_results` holds one dict per
+13 folds, evaluated at the setting selected by the inner CV of that fold. `best_index`
+and `best_params` indicate those selections. `inner_cv_results` holds one dict per
 outer fold in the format of `GridSearchCV.cv_results_`. With
 `return_estimator=True` you also get the 13 outer fits, and with
-`return_indices=True` the outer training and test rows. Here the inner loop
-makes 13 fits per candidate in place of 52.
+`return_indices=True` the outer training and test rows. 
 
-An int or a plain scikit-learn splitter as `cv` means block size 2. Any other
-estimator, such as a plain `Ridge()`, is not tuned, and the result gives its
-inner CV score for each outer fold next to its outer test score.
+An int or a plain scikit-learn splitter as `cv` means block size 2. 
 
 ## Cross-fitting
 
-`nested_cross_val_predict` gives each row its prediction from the outer fit
-that did not train on it, tuned by the inner CV of that fold. Use one
-deterministic splitter for all nuisance functions, so they are cross-fit on
-the same folds.
+`nested_cross_val_predict` returns predictions on each datapoint from an outer fit
+that did not train on it, tuned by inner CV. 
 
 ```python
 import numpy as np
@@ -80,10 +80,6 @@ propensity = nested_cross_val_predict(
     X, a, cv=cv, method="predict_proba")[:, 1]
 ```
 
-The folds do not depend on `y`, so both calls use the same rows in each fold.
-With a stratified splitter, the folds depend on the target that you pass, so
-two calls with different targets get different folds.
-
 ## Choosing a design
 
 `SMALL_STEINER_SYSTEMS` lists the built-in systems with block size above 2.
@@ -100,14 +96,7 @@ Block size 2 works for any number of folds V >= 3.
 | 19 | 3 | 9 | 57 | 171 | 0.842 |
 
 The fit counts are per candidate. `inner_train_fraction` is the share of all
-rows that an inner fit trains on. This prints the table:
-
-```python
-from steinercv import SMALL_STEINER_SYSTEMS, design_summary
-
-for n_folds, block_size in SMALL_STEINER_SYSTEMS:
-    print(design_summary(n_folds, block_size))
-```
+rows that an inner fit trains on. 
 
 ## Steiner system helpers
 
