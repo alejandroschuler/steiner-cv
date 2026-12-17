@@ -85,8 +85,12 @@ propensity = nested_cross_val_predict(
 
 ## Choosing a design
 
+Steiner systems are defined by the number of elements $V$ (outer folds) and the number of blocks $m$. 
+The implied number of inner folds in Steiner CV is $V' = (V-1)/(m-1)$. 
+
+There is not always a Steiner system that gives $(V,V')$-fold CV for arbitrary numbers $(V,V')$ of outer and inner folds.
 `SMALL_STEINER_SYSTEMS` lists the built-in systems with block size above 2.
-Block size 2 works for any number of folds V >= 3.
+However, block size 2, corresponding to $(V, V'=V-1)$-fold CV, works for any number of outer folds.
 
 | n_folds | block_size | n_inner_folds | n_inner_fits | n_inner_fits_standard | inner_train_fraction |
 |---:|---:|---:|---:|---:|---:|
